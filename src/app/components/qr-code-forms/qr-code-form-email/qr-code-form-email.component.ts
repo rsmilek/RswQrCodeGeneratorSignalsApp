@@ -2,11 +2,8 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { Store } from '@ngrx/store';
 
-import { AppState } from '../../../state/app.state';
-import { ApiActions } from '../../../state/app.actions';
-import { generatingQrCodeBlobSelector } from '../../../state/app.selectors';
+import { AppStore } from '../../../state/app.store';
 import { EmailDTO } from '../../../shared/contracts/DTOs/EmailDTO';
 import { ProgressButtonComponent } from '../../progress-button/progress-button.component';
 
@@ -20,7 +17,7 @@ import { ProgressButtonComponent } from '../../progress-button/progress-button.c
 export class QrCodeFormEmailComponent {
 
   private readonly formBuilder = inject(FormBuilder);
-  private readonly store = inject<Store<AppState>>(Store);
+  private readonly store = inject(AppStore);
 
   public qrCodeEmailForm = this.formBuilder.group({
     email: ['', Validators.email],
@@ -28,10 +25,10 @@ export class QrCodeFormEmailComponent {
     message: ['', null]
   });
 
-  public generatingQrCodeBlob = this.store.selectSignal(generatingQrCodeBlobSelector);
+  public readonly generatingQrCodeBlob = this.store.generatingQrCodeBlob;
 
   public submitQrCodeRequest() {
-    this.store.dispatch(ApiActions.generateEmailQRCodeBlob({ emailDTO: this.qrCodeEmailForm.value as EmailDTO }));
+    this.store.generateEmailQrCode(this.qrCodeEmailForm.value as EmailDTO);
   }
 
 }

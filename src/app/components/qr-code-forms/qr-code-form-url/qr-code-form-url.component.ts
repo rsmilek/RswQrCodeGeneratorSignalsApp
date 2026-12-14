@@ -2,11 +2,8 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { Store } from '@ngrx/store';
 
-import { AppState } from '../../../state/app.state';
-import { ApiActions } from '../../../state/app.actions';
-import { generatingQrCodeBlobSelector } from '../../../state/app.selectors';
+import { AppStore } from '../../../state/app.store';
 import { createUrlValidator } from '../../../shared/formValidators';
 import { UrlDTO } from '../../../shared/contracts/DTOs/UrlDTO';
 import { ProgressButtonComponent } from '../../progress-button/progress-button.component';
@@ -21,16 +18,16 @@ import { ProgressButtonComponent } from '../../progress-button/progress-button.c
 export class QrCodeFormUrlComponent {
 
   private readonly formBuilder = inject(FormBuilder);
-  private readonly store = inject<Store<AppState>>(Store);
+  private readonly store = inject(AppStore);
 
   public qrCodeUrlForm = this.formBuilder.group({
     url: ['', [Validators.required, createUrlValidator()]]
   });
 
-  public generatingQrCodeBlob = this.store.selectSignal(generatingQrCodeBlobSelector);
+  public readonly generatingQrCodeBlob = this.store.generatingQrCodeBlob;
 
   public submitQrCodeRequest() {
-    this.store.dispatch(ApiActions.generateUrlQRCodeBlob({ urlDTO: this.qrCodeUrlForm.value as UrlDTO }));
+    this.store.generateUrlQrCode(this.qrCodeUrlForm.value as UrlDTO);
   }
 
 }

@@ -51,17 +51,3 @@ export const appRoutes: Routes = [
  * Determines router data (path, tag) to be further used in {@link(NavigationComponent)}
  * */
 export const appRoutesQrCode: Route[] = appRoutes.filter(route => route.data !== undefined);
-
-/**
- * Determines if given route URL is {@link(appRoutesQrCode)} URL
- * @param routeUrl route URL to check 
- * @returns True on success otherwise False
- */
-export function isRouteQrCodeUrl(routeUrl: string): boolean {
-  for (const route of appRoutesQrCode) {
-    if (route.path && routeUrl.includes(route.path)) {
-      return true;
-    }
-  }
-  return false;
-}

@@ -1,8 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { DarkModeService } from './services/dark-mode.service';
-import { AppPageActions } from './state/app.actions';
-import { AppState } from './state/app.state';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NavigationComponent } from './components/navigation/navigation.component';
 
 @Component({
@@ -12,16 +8,8 @@ import { NavigationComponent } from './components/navigation/navigation.componen
     imports: [NavigationComponent],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AppComponent implements OnInit{  
+export class AppComponent {  
   
-  private readonly store = inject<Store<AppState>>(Store);
-  private readonly darkModeService = inject(DarkModeService);
-
   public readonly title = 'QR Code Generator';
-
-  public ngOnInit() {
-    // ngRx store initialization -> state can be changed by actions only!
-    this.store.dispatch(AppPageActions.appInit({ isDarkMode: this.darkModeService.isDarkMode }));
-  }
 
 }

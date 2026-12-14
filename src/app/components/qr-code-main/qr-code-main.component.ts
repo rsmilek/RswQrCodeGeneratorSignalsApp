@@ -1,14 +1,10 @@
-import { ChangeDetectionStrategy, Component, OnInit, ElementRef, effect, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, effect, inject, input, Type, viewChild } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatDividerModule } from '@angular/material/divider';
-import { Store } from '@ngrx/store';
 
 import { NotificationService } from '../../services/notification.service';
-import { AppState } from '../../state/app.state';
-import { AppPageActions } from '../../state/app.actions';
-import { downloadingQrCodeBlobSelector, generatingQrCodeErrorSelector, qrCodeBlobEnabledSelector, qrCodeBlobSelector, qrCodeDataSelector } from '../../state/app.selectors';
+import { AppStore } from '../../state/app.store';
 import { ProgressButtonComponent } from '../progress-button/progress-button.component';
 
 @Component({
@@ -18,48 +14,42 @@ import { ProgressButtonComponent } from '../progress-button/progress-button.comp
     imports: [NgComponentOutlet, MatCardModule, MatDividerModule, ProgressButtonComponent],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class QrCodeMainComponent implements OnInit {
+export class QrCodeMainComponent {
   
-  private readonly route = inject(ActivatedRoute);
-  private readonly store = inject<Store<AppState>>(Store);
+  private readonly store = inject(AppStore);
   private readonly notificationService = inject(NotificationService);
 
   private readonly imageDownloadLink = viewChild.required<ElementRef>('imageDownloadLink');
 
-  private routeTag!: string;
+  /** Route data `tag` (bound by router component input binding) */
+  public readonly tag = input.required<string>();
+  /** Route data `qrCodeFormComponent` (bound by router component input binding) */
+  public readonly qrCodeFormComponent = input.required<Type<unknown>>();
 
-  public qrCodeTitle!: string;
-  public qrCodeFormComponent!: any;
+  public readonly qrCodeTitle = computed(() => `${this.tag()} - QR code`);
 
-  public generatingQrCodeError = this.store.selectSignal(generatingQrCodeErrorSelector);
-  public qrCodeBlob = this.store.selectSignal(qrCodeBlobSelector);
-  public qrCodeBlobEnabled = this.store.selectSignal(qrCodeBlobEnabledSelector);
-  public qrCodeData = this.store.selectSignal(qrCodeDataSelector);
-  public downloadingQrCode = this.store.selectSignal(downloadingQrCodeBlobSelector);
+  public readonly qrCodeBlobEnabled = this.store.qrCodeBlobEnabled;
+  public readonly qrCodeData = this.store.qrCodeData;
+  public readonly downloadingQrCode = this.store.downloadingQrCodeBlob;
 
   constructor() { 
+    // Entering a QR code page starts with a clean QR code state
+    this.store.resetQrCode();
+
     effect(() => {
-      if (this.generatingQrCodeError() !== '') {
+      if (this.store.hasGeneratingQrCodeError()) {
         this.notificationService.openErrorNotification('API call failed!');
       }
     });  
   }
 
-  public ngOnInit(): void {
-    this.routeTag = this.route.snapshot.data['tag'];
-    this.qrCodeTitle = `${this.routeTag} - QR code`;
-    this.qrCodeFormComponent = this.route.snapshot.data['qrCodeFormComponent'];
-  }
-
   public onBtnDownloadQrCodeImage(): void {
-    this.store.dispatch(
-      AppPageActions.downloadQRCodeBlobBegin({
-        blob: this.qrCodeBlob(),
-        fileName: `QrCode${this.routeTag}.png`,
-        element: this.imageDownloadLink(),
-        period: 1500
-      })
-    )
+    this.store.downloadQrCodeBlob({
+      blob: this.store.qrCodeBlob(),
+      fileName: `QrCode${this.tag()}.png`,
+      element: this.imageDownloadLink(),
+      period: 1500
+    });
   }
 
 }

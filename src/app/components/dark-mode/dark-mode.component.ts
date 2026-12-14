@@ -1,11 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { Store } from '@ngrx/store';
 
-import { AppState } from '../../state/app.state';
-import { darkModeSelector } from '../../state/app.selectors';
-import { AppPageActions } from '../../state/app.actions';
+import { AppStore } from '../../state/app.store';
 
 @Component({
     selector: 'app-dark-mode',
@@ -16,12 +13,12 @@ import { AppPageActions } from '../../state/app.actions';
 })
 export class DarkModeComponent {
 
-  private readonly store = inject<Store<AppState>>(Store);
+  private readonly store = inject(AppStore);
 
-  public isDarkMode = this.store.selectSignal(darkModeSelector);
+  public readonly isDarkMode = this.store.isDarkMode;
 
   public onClick() {
-    this.store.dispatch(AppPageActions.toggleDarkMode());
+    this.store.toggleDarkMode();
   }
 
 }
