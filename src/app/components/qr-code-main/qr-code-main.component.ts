@@ -1,21 +1,30 @@
-import { Component, OnInit, ViewChild, ElementRef, effect } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ElementRef, effect, inject, viewChild } from '@angular/core';
+import { NgComponentOutlet } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
+import { MatCardModule } from '@angular/material/card';
+import { MatDividerModule } from '@angular/material/divider';
 import { Store } from '@ngrx/store';
 
 import { NotificationService } from '../../services/notification.service';
 import { AppState } from '../../state/app.state';
 import { AppPageActions } from '../../state/app.actions';
 import { downloadingQrCodeBlobSelector, generatingQrCodeErrorSelector, qrCodeBlobEnabledSelector, qrCodeBlobSelector, qrCodeDataSelector } from '../../state/app.selectors';
+import { ProgressButtonComponent } from '../progress-button/progress-button.component';
 
 @Component({
     selector: 'app-qr-code-main',
     templateUrl: './qr-code-main.component.html',
     styleUrls: ['./qr-code-main.component.scss'],
-    standalone: false
+    imports: [NgComponentOutlet, MatCardModule, MatDividerModule, ProgressButtonComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class QrCodeMainComponent implements OnInit {
   
-  @ViewChild('imageDownloadLink') imageDownloadLink!: ElementRef;
+  private readonly route = inject(ActivatedRoute);
+  private readonly store = inject<Store<AppState>>(Store);
+  private readonly notificationService = inject(NotificationService);
+
+  private readonly imageDownloadLink = viewChild.required<ElementRef>('imageDownloadLink');
 
   private routeTag!: string;
 
@@ -28,11 +37,7 @@ export class QrCodeMainComponent implements OnInit {
   public qrCodeData = this.store.selectSignal(qrCodeDataSelector);
   public downloadingQrCode = this.store.selectSignal(downloadingQrCodeBlobSelector);
 
-  constructor(
-    private route: ActivatedRoute,
-    private store: Store<AppState>,
-    private notificationService: NotificationService
-  ) { 
+  constructor() { 
     effect(() => {
       if (this.generatingQrCodeError() !== '') {
         this.notificationService.openErrorNotification('API call failed!');
@@ -51,7 +56,7 @@ export class QrCodeMainComponent implements OnInit {
       AppPageActions.downloadQRCodeBlobBegin({
         blob: this.qrCodeBlob(),
         fileName: `QrCode${this.routeTag}.png`,
-        element: this.imageDownloadLink,
+        element: this.imageDownloadLink(),
         period: 1500
       })
     )

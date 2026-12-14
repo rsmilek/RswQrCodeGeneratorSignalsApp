@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
 
 @Injectable({
@@ -8,7 +8,7 @@ export class NotificationService {
 
   private readonly action: string = 'X';
 
-  constructor(private snackBar: MatSnackBar) { }
+  private readonly snackBar = inject(MatSnackBar);
 
   public openErrorNotification(message: string) {
     this.snackBar.open(message, this.action, this.createConfig(5000, 'snack-bar-error'));

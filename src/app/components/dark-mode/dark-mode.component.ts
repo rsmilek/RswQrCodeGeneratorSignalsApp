@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { Store } from '@ngrx/store';
 
 import { AppState } from '../../state/app.state';
@@ -9,13 +11,14 @@ import { AppPageActions } from '../../state/app.actions';
     selector: 'app-dark-mode',
     templateUrl: './dark-mode.component.html',
     styleUrl: './dark-mode.component.scss',
-    standalone: false
+    imports: [MatButtonModule, MatIconModule],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DarkModeComponent {
 
-  public isDarkMode = this.store.selectSignal(darkModeSelector);
+  private readonly store = inject<Store<AppState>>(Store);
 
-  constructor(private store: Store<AppState>) { }
+  public isDarkMode = this.store.selectSignal(darkModeSelector);
 
   public onClick() {
     this.store.dispatch(AppPageActions.toggleDarkMode());

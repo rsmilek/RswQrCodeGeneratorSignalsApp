@@ -1,4 +1,4 @@
-import { ElementRef, Injectable } from '@angular/core';
+import { ElementRef, Injectable, inject } from '@angular/core';
 import { Observable, Observer, interval, map, take } from 'rxjs';
 import { PlatformService } from './platform.service';
 
@@ -7,7 +7,7 @@ import { PlatformService } from './platform.service';
 })
 export class ImageService {
 
-  constructor(private platformService: PlatformService) {}
+  private readonly platformService = inject(PlatformService);
 
   /**
    * Transfers given Blob into string Data, designed for image manipulation process

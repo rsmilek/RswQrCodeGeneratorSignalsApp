@@ -1,4 +1,4 @@
-import { Inject, Injectable, Renderer2, RendererFactory2, DOCUMENT } from '@angular/core';
+import { Injectable, Renderer2, RendererFactory2, DOCUMENT, inject } from '@angular/core';
 
 
 interface QrCodeSession {
@@ -13,7 +13,8 @@ export class DarkModeService {
   private readonly themeClassLight = 'theme-light';
   private readonly themeClassDark = 'theme-dark';
 
-  private renderer: Renderer2;
+  private readonly document = inject(DOCUMENT);
+  private renderer: Renderer2 = inject(RendererFactory2).createRenderer(null, null);
   private session: QrCodeSession = { 
     isDarkMode: false 
   };
@@ -27,12 +28,7 @@ export class DarkModeService {
     this.applyDarkMode();
   }
 
-  constructor(
-    @Inject(DOCUMENT) private document: Document,
-    rendererFactory: RendererFactory2
-  ) { 
-    this.renderer = rendererFactory.createRenderer(null, null);
-
+  constructor() { 
     const sessionStr = localStorage.getItem(this.sessionKey);
     if (sessionStr) {
       this.session = JSON.parse(sessionStr) as QrCodeSession;

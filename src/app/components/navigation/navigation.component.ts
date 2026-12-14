@@ -1,54 +1,59 @@
-import { Component, inject, OnInit, OnDestroy, Input, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { MatSidenav } from '@angular/material/sidenav';
-import { Data } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatListModule } from '@angular/material/list';
+import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { Data, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
-import { Observable, Subscription } from 'rxjs';
 import { map, shareReplay } from 'rxjs/operators';
 
-import { appRoutesQrCode } from '../../app-routing.module';
+import { appRoutesQrCode } from '../../app.routes';
+import { DarkModeComponent } from '../dark-mode/dark-mode.component';
 
 @Component({
     selector: 'app-navigation',
     templateUrl: './navigation.component.html',
     styleUrls: ['./navigation.component.scss'],
-    standalone: false
+    imports: [
+      MatButtonModule,
+      MatIconModule,
+      MatListModule,
+      MatSidenavModule,
+      MatToolbarModule,
+      RouterLink,
+      RouterLinkActive,
+      RouterOutlet,
+      DarkModeComponent
+    ],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class NavigationComponent implements OnInit, OnDestroy {
-  @Input() title!: string;
+export class NavigationComponent {
+  public readonly title = input.required<string>();
 
-  @ViewChild('drawer') drawer!: MatSidenav; // Gets navigation drawer component
+  private readonly drawer = viewChild.required<MatSidenav>('drawer'); // Gets navigation drawer component
 
-  private breakpointObserver = inject(BreakpointObserver);
-  private isHandsetSubscription!: Subscription;
-  private isHandset!: boolean; // True if page width is for 'small devices' and side navigation is in 'side' mode
+  private readonly breakpointObserver = inject(BreakpointObserver);
 
-  public isHandset$: Observable<boolean> = this.breakpointObserver.observe(Breakpoints.Handset)
-    .pipe(
-      map(result => result.matches),
-      shareReplay()
-    );
-  public navigationItems = appRoutesQrCode.map(x => ({ routerLink: `/${x.path}`, linkName: (x.data as Data)['tag'] }));
-
-  constructor() { }
-
-  public ngOnInit() {
-    this.isHandsetSubscription = this.isHandset$.subscribe((isHandset) => {
-      this.isHandset = isHandset;
-    });
-  }
-  
-  public ngOnDestroy() {
-    this.isHandsetSubscription.unsubscribe();
-  }
+  /** True if page width is for 'small devices' and side navigation is in 'side' mode; undefined until first emission */
+  public readonly isHandset = toSignal(
+    this.breakpointObserver.observe(Breakpoints.Handset)
+      .pipe(
+        map(result => result.matches),
+        shareReplay()
+      )
+  );
+  public readonly navigationItems = appRoutesQrCode.map(x => ({ routerLink: `/${x.path}`, linkName: (x.data as Data)['tag'] }));
 
   public onMenuItemRouterLinkClick() {
     this.drawerClose();
   }
 
   private drawerClose() {
-    if (this.isHandset) {
-      this.drawer.close();
+    if (this.isHandset()) {
+      this.drawer().close();
     }
   }
 }

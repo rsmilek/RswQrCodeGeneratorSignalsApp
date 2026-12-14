@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Observable, catchError, throwError } from 'rxjs'
 
@@ -14,7 +14,7 @@ export class QrCodeGeneratorApiService {
 
   private readonly apiUrl = environment.qrCodeGeneratorApiUrl;
 
-  constructor(private httpClient: HttpClient) { }
+  private readonly httpClient = inject(HttpClient);
 
   public postQrCodeUrl(urlDTO: UrlDTO): Observable<Blob> {
     return this.postQrCode('QrCodeUrlAsync', urlDTO);

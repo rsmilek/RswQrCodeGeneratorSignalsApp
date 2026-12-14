@@ -1,20 +1,22 @@
-import { NgModule } from '@angular/core';
-import { Route, RouterModule, Routes } from '@angular/router';
-import { QrCodeMainComponent } from './components/qr-code-main/qr-code-main.component';
-import { PageNotFoundComponent } from './components/page-not-found/page-not-found.component' 
+import { Route, Routes } from '@angular/router';
+
 import { QrCodeFormUrlComponent } from './components/qr-code-forms/qr-code-form-url/qr-code-form-url.component';
 import { QrCodeFormEmailComponent } from './components/qr-code-forms/qr-code-form-email/qr-code-form-email.component';
 import { QrCodeFormCzPaymentComponent } from './components/qr-code-forms/qr-code-form-cz-payment/qr-code-form-cz-payment.component';
 
-const appRoutes: Routes = [
-  { path: '', 
+const loadQrCodeMain = () =>
+  import('./components/qr-code-main/qr-code-main.component').then(m => m.QrCodeMainComponent);
+
+export const appRoutes: Routes = [
+  { 
+    path: '', 
     redirectTo: '/url', 
     pathMatch: 'full' 
   },
   // QR code form components - begin
   { 
     path: 'url', 
-    component: QrCodeMainComponent, 
+    loadComponent: loadQrCodeMain,
     data: { 
       tag: 'Url', 
       qrCodeFormComponent: QrCodeFormUrlComponent 
@@ -22,7 +24,7 @@ const appRoutes: Routes = [
   },
   { 
     path: 'email', 
-    component: QrCodeMainComponent,
+    loadComponent: loadQrCodeMain,
     data: { 
       tag: 'Email', 
       qrCodeFormComponent: QrCodeFormEmailComponent 
@@ -30,7 +32,7 @@ const appRoutes: Routes = [
   },
   { 
     path: 'czpaymentorder', 
-    component: QrCodeMainComponent, 
+    loadComponent: loadQrCodeMain,
     data: { 
       tag: 'CZ Payment Order', 
       qrCodeFormComponent: QrCodeFormCzPaymentComponent 
@@ -39,7 +41,8 @@ const appRoutes: Routes = [
   // QR code form components - end
   { 
     path: '**', 
-    component: PageNotFoundComponent 
+    loadComponent: () => 
+      import('./components/page-not-found/page-not-found.component').then(m => m.PageNotFoundComponent)
   },
 ];
 
@@ -62,16 +65,3 @@ export function isRouteQrCodeUrl(routeUrl: string): boolean {
   }
   return false;
 }
-
-@NgModule({
-  declarations: [],
-  imports: [
-    RouterModule.forRoot(
-      appRoutes, { enableTracing: false }  // <-- debugging purposes only
-      )
-  ],
-  exports: [
-    RouterModule
-  ]
-})
-export class AppRoutingModule { }
