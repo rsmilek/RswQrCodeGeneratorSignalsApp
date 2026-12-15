@@ -1,4 +1,11 @@
-# RswQrCodeGeneratorApp
+# Introduction
+This app updates my original [RswQrCodeGeneratorApp](https://github.com/rsmilek/RswQrCodeGeneratorApp) to explore modern Angular features. An AI agent performed the migration using this [prompt](./doc/MIGRATION-SUMMARY_PROMPT.md). Read the [migration summary](./doc/MIGRATION-SUMMARY.md) for details.
+
+The migration focuses on two features:
+- Standalone components, replacing NgModules ([details](./doc/MIGRATION-STANDALONE_VS_NGMODULE.md))
+- Signal-based state management, replacing NgRx ([details](./doc/MIGRATION-NGRXSTORE_VS_SIGNALSTORE.md))
+
+# RswQrCodeGeneratorSignalsApp
 
 A modern QR code generator application built with Angular that allows users to create QR codes for various purposes. The app provides an intuitive interface for generating three types of QR codes:
 
